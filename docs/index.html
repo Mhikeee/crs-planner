@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en" data-type="software" data-motion="quiet">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="page-type" content="software">
+<meta name="site-kind" content="software">
+<meta name="description" content="Plan up to three UP Diliman class schedules and review one ranked CRS wish list from your browser.">
+<meta name="theme-color" content="#f8f5ef">
+<meta property="og:title" content="CRS Schedule Planner">
+<meta property="og:description" content="Build class schedules and a ranked wish list for UP Diliman pre-enlistment.">
+<title>CRS Schedule Planner · UP Diliman</title>
+<link rel="stylesheet" href="./app.css">
+<link rel="stylesheet" href="./calendar.css">
+</head>
+<body>
+<a class="skip-link" href="#planner">Skip to planner</a>
+<header class="site-head">
+  <div class="wrap head-inner">
+    <a class="brand" href="#setup"><span class="brand-mark" aria-hidden="true">C</span><span>CRS Planner</span></a>
+    <nav aria-label="Planner links"><a id="results-link" href="#results" hidden>Results</a><a href="#sharing">Share</a><a href="https://crs.upd.edu.ph/" target="_blank" rel="noopener noreferrer">Open CRS <span aria-hidden="true">↗</span></a></nav>
+  </div>
+</header>
+<main class="wrap" id="main">
+<section class="hero" id="setup" aria-labelledby="page-title" data-enter>
+<div class="intro">
+  <p class="eyebrow">UP Diliman pre-enlistment</p>
+  <h1 id="page-title">CRS schedule planner</h1>
+  <p class="lede">Compare non-overlapping schedules, then build one ranked wish list for CRS.</p>
+  <dl class="facts"><div><dt>Schedules</dt><dd>Up to 3</dd></div><div><dt>CRS wishes</dt><dd>Up to 20</dd></div></dl>
+  <figure class="week-preview" aria-label="Preview of your blocked-time preferences">
+    <div class="preview-head"><strong>Time preferences</strong><span><i aria-hidden="true"></i> Blocked</span></div>
+    <div class="preview-grid" id="preview-grid" aria-hidden="true"></div>
+  </figure>
+</div>
+<div class="app-frame">
+<div class="frame-head"><div><p class="eyebrow">Schedule setup</p><h2 id="setup-title">Plan your courses</h2></div><span class="local-label"><i aria-hidden="true"></i> Web planner</span></div>
+<form id="planner" aria-labelledby="setup-title">
+  <label class="field">CRS term <select name="term" required id="term" aria-describedby="status"><option value="">Loading terms…</option></select></label>
+  <div class="grid degree-grid">
+    <label class="field">Degree program <input name="program" list="degrees" maxlength="80" placeholder="e.g. BS Civil Engineering" autocomplete="off"><small>Optional. Match your program’s reserved seats.</small></label>
+    <label class="field">Department code <input name="department" maxlength="80" placeholder="e.g. ICE" autocomplete="off"><small>Optional. Use your department’s CRS code.</small></label>
+  </div>
+  <datalist id="degrees">
+    <option value="BS Civil Engineering"><option value="BS Computer Science"><option value="BS Chemical Engineering">
+    <option value="BS Industrial Engineering"><option value="BS Mechanical Engineering"><option value="BS Geodetic Engineering">
+    <option value="BS Mathematics"><option value="BS Statistics"><option value="BS Biology">
+  </datalist>
+  <div class="grid">
+    <div class="field"><label for="required">Required courses</label><textarea id="required" name="required" aria-describedby="required-help" rows="2" placeholder="Math 21&#10;Eng 13" maxlength="1700"></textarea><small id="required-help">Enter CRS course codes, one per line or separated by commas.</small></div>
+    <div class="field"><label for="optional">Optional courses</label><textarea id="optional" name="optional" aria-describedby="optional-help" rows="2" placeholder="Soc Sci 1" maxlength="1700"></textarea><small id="optional-help">Added only after required courses.</small></div>
+  </div>
+  <fieldset class="time-pref">
+    <legend>Times to avoid</legend>
+    <p class="muted">If any meeting falls in a checked period, that section is left out.</p>
+    <div class="time-checks">
+      <label><input type="checkbox" name="avoid" value="early"> Before 8 AM</label>
+      <label><input type="checkbox" name="avoid" value="late"> 6 PM and later</label>
+      <label><input type="checkbox" name="avoid" value="sat"> Saturdays</label>
+      <label><input type="checkbox" name="avoid" value="sun"> Sundays</label>
+    </div>
+    <details class="custom-time">
+      <summary>Add a custom blocked time</summary>
+      <div class="block-controls">
+        <div class="field"><label for="block-day">Day</label><select id="block-day"></select></div>
+        <div class="field"><label for="block-start">From</label><select id="block-start"></select></div>
+        <div class="field"><label for="block-end">Until</label><select id="block-end"></select></div>
+        <button type="button" class="secondary" id="block-add">Add block</button>
+      </div>
+      <p role="status" class="muted" id="block-status"></p>
+    </details>
+    <ul id="time-blocks" class="block-list" aria-label="Custom blocked times"></ul>
+  </fieldset>
+  <details class="advanced">
+    <summary>Travel buffer, restrictions, and existing wishes</summary>
+    <div class="grid">
+      <label class="field">Time between classes <select name="buffer"><option value="0">No extra buffer</option><option>10</option><option>15</option><option>20</option><option>30</option></select><small>Minutes required between any consecutive meetings on the same day.</small></label>
+      <label class="field">Existing CRS wish codes <input name="existing" maxlength="220" placeholder="14508, 14520"><small>These count toward 20 and are not queued again. For classes you already hold, enter their meeting times under Blocked times.</small></label>
+      <label class="field">Section codes you reviewed <input name="confirmed" maxlength="1800" placeholder="39151"><small>Only enter codes after verifying the restrictions, prerequisites, and any required linked components. Linked classes are not paired automatically.</small></label>
+    </div>
+  </details>
+  <div class="controls plan-actions">
+    <button type="submit" disabled id="run">Build schedules</button>
+    
+  </div>
+</form>
+<p id="status" role="status" aria-live="polite"></p>
+</div>
+</section>
+<div id="results" tabindex="-1" hidden></div>
+<section class="sharing" id="sharing" aria-labelledby="sharing-title">
+  <div><p class="eyebrow">Share the planner</p><h2 id="sharing-title">Share a link, not a download</h2></div>
+  <div>
+    <p>Anyone with this link can build a schedule. Copy your ranked codes, then sign in directly at CRS to add the classes and save your rankings.</p>
+    <p class="muted">The website never signs in to CRS or changes your wishlist. Auto-add is available in the separate Windows app. RUPP subject links are provided for reference; ratings are not included in web rankings.</p>
+  </div>
+</section>
+</main>
+<footer class="wrap site-foot"><span>Unofficial planner for UP Diliman students</span><a href="https://crs.upd.edu.ph/downloads/Pre-enlistment%20Mechanics.pdf" target="_blank" rel="noopener noreferrer">CRS pre-enlistment mechanics ↗</a></footer>
+<script src="./calendar.js"></script>
+<script src="./feed-config.js"></script>
+<script src="./site-ui.js"></script>
+</body>
+</html>
