@@ -85,7 +85,7 @@ function desktopExport(data) {
       }},location.origin);
     });
     controls.append(open, external('Install for Chrome on Windows or Mac',
-      'https://github.com/Mhikeee/crs-planner/releases/tag/chrome-v1.0.0'));
+      'https://github.com/Mhikeee/crs-planner/releases/tag/chrome-v1.0.1'));
     group.append(controls,status);
   }
   const panel = element('details');

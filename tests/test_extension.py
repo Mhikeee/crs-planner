@@ -39,9 +39,15 @@ def exercise(ctx, mode):
     def html_home():
         empty = 'Unreadable fixture' if mode == 'unreadable' else 'No preenlisted classes'
         wishes = ''.join(f'<tr><td>{i+1}</td><td>{code}</td></tr>' for i,code in enumerate(codes))
-        return f'''<h1>Preenlistment for {header}</h1>
-          <h2>Search for a class</h2><form action="{HOME}/search">
-          <input type="text" name="subject"><input type="submit" value="Search"></form>
+        sidebar = '<form><input type="search" aria-label="Search Modules"><button>Search</button></form>' if mode == 'legacy' else ''
+        switch = '<a href="#rgep">Switch to RGEP and PE Search</a>' if mode in ('legacy','switch-only','button-search') else ''
+        search = ('<input type="button" value="Search" onclick="this.form.requestSubmit()">' if mode == 'button-search'
+                  else '' if mode == 'missing-search' else '<input type="submit" value="Search">')
+        search_dest = '/student/registration' if mode == 'foreign-search' else f'{HOME}/search'
+        return f'''{sidebar}<h1>Preenlistment for {header}</h1>
+          <h2>Search for a class</h2><form action="{search_dest}">
+          <input type="text" name="subject">{search}{switch}</form>
+          <h2>Adviser Remarks</h2><p>None.</p>
           <h2>My Desired Classes</h2><table><tr><th>Rank</th><th>Class<br>Code</th></tr>
           {wishes or f'<tr><td colspan="2">{empty}</td></tr>'}</table>
           <form method="POST" action="{HOME}/save"><button>Save Rankings</button></form>'''
@@ -113,20 +119,22 @@ def exercise(ctx, mode):
     tab.on('dialog',lambda dialog: dialog.accept())
     start.click()
     status = tab.locator('#crs-pa-status')
-    if mode in ('success','present'):
+    if mode in ('success','present','legacy','switch-only','button-search'):
         try:
             expect(status).to_contain_text('Finished.',timeout=18_000)
         except AssertionError as error:
             raise AssertionError((tab.url, adds, searches, shows, unexpected, tab.locator('body').inner_text(timeout=1000)[-1000:])) from error
         assert codes == initial + [c for c in wanted if c not in initial], codes
-        assert adds == [('GET','15524')] + ([('POST','42619')] if mode=='success' else []), adds
-        assert shows == (['1'] if mode=='success' else []), shows
+        assert adds == [('GET','15524')] + ([('POST','42619')] if mode!='present' else []), adds
+        assert shows == (['1'] if mode!='present' else []), shows
     elif mode == 'unconfirmed':
         expect(status).to_contain_text('not confirmed and was not retried',timeout=18_000)
         assert adds == [('GET','15524')] and codes == initial, (adds,codes)
     else:
         expect(status).to_contain_text({'full':'limit of 20', 'wrong-term':'different term',
-            'unreadable':'readable desired class list'}[mode])
+            'unreadable':'readable desired class list',
+            'missing-search':'The selected term is open',
+            'foreign-search':'did not point to the verified Preenlistment module'}[mode])
         assert not adds and not searches and codes == initial
     assert not unexpected, unexpected
     tab.close()
@@ -139,6 +147,9 @@ def main():
     cli=argparse.ArgumentParser()
     cli.add_argument('--headed',action='store_true')
     cli.add_argument('--extension',type=Path,default=EXT)
+    cases = ('success','legacy','switch-only','button-search','present','full','wrong-term',
+             'unreadable','missing-search','foreign-search','unconfirmed')
+    cli.add_argument('--case',choices=cases)
     options=cli.parse_args()
     ext=options.extension.resolve(strict=True)
     with sync_playwright() as p, TemporaryDirectory(prefix='crs-extension-test-',ignore_cleanup_errors=True) as profile:
@@ -146,7 +157,7 @@ def main():
             args=[f'--disable-extensions-except={ext}',f'--load-extension={ext}',
                   '--host-resolver-rules=MAP crs.upd.edu.ph ~NOTFOUND, MAP www.crs.upd.edu.ph ~NOTFOUND, MAP mhikeee.github.io ~NOTFOUND'])
         try:
-            for case in ('success','present','full','wrong-term','unreadable','unconfirmed'):
+            for case in ([options.case] if options.case else cases):
                 exercise(browser,case)
         finally:
             browser.close()

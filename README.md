@@ -11,7 +11,7 @@ used after schedule fit, eligibility, and seat availability. When an instructor
 has no clear match or RUPP is unavailable, the planner still works using CRS.
 
 For Chrome on **Windows and macOS**, install the
-[CRS Planner Assistant extension](https://github.com/Mhikeee/crs-planner/releases/tag/chrome-v1.0.0)
+[CRS Planner Assistant extension](https://github.com/Mhikeee/crs-planner/releases/tag/chrome-v1.0.1)
 once. On the planner, click **Open CRS Assistant**, then sign in directly
 in the official CRS tab, open Preenlistment, and confirm **Auto-add ranked wishes**.
 The extension does not save rankings for you.

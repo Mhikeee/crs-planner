@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "CRS Planner Assistant",
   "description": "Add your reviewed ranked wishes to UP Diliman CRS after you sign in.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "minimum_chrome_version": "114",
   "permissions": ["storage"],
   "background": {"service_worker": "background.js", "type": "module"},

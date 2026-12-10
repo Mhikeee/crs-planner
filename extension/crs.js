@@ -85,21 +85,30 @@
     const form = el.form, href = el.getAttribute('href');
     const target = el.getAttribute('target') || el.getAttribute('formtarget') || form?.target || '';
     if (el.hasAttribute('download') || !['','_self'].includes(target.toLowerCase())) throw new Error('CRS showed an unexpected action target.');
-    if (requiredForm && (!form || el.type !== 'submit')) throw new Error('CRS search is not a recognized submit action.');
+    if (requiredForm && (!form || !['submit','button'].includes(el.type))) throw new Error('CRS search is not a recognized form action.');
     const dest = href != null ? (/^\s*javascript\s*:/i.test(href) && !/^javascript:\s*void\s*\(\s*0\s*\)\s*;?$/i.test(href) ? '' : el.href)
-      : form && el.type === 'submit' ? (el.hasAttribute('formaction') ? el.formAction : form.action) : null;
+      : form && (el.type === 'submit' || requiredForm) ? (el.hasAttribute('formaction') ? el.formAction : form.action) : null;
     if (dest === '' || (dest && !/^javascript:\s*void\s*\(\s*0\s*\)\s*;?$/i.test(dest) && !bound(dest,run.base,plan))) {
       throw new Error('The CRS control did not point to the verified Preenlistment module.');
     }
   }
   function searchBox() {
-    if (markers(SEARCH).length !== 1) return null;
-    const buttons = controls(document, /^Search$/i).filter(button => !pane()?.contains(button));
+    const headings = markers(SEARCH);
+    if (headings.length !== 1) return null;
+    const heading = headings[0];
+    const boundaries = [...markers(BOUNDARY), ...markers(RESULTS)]
+      .filter(el => el !== heading && before(heading,el));
+    const inside = el => before(heading,el) &&
+      !boundaries.some(end => before(end,el)) && !pane()?.contains(el);
+    // The page has a separate sidebar module search. A mode-switch link can
+    // also live inside the real class form; it is not a Search button.
+    const buttons = controls(document, /^Search$/i).filter(el =>
+      el.matches('button,input[type=submit],input[type=button]') && inside(el));
     const button = buttons.length === 1 ? buttons[0] : null;
     if (!button?.form) return null;
-    const input = all('input:not([type]),input[type=text],input[type=search]',button.form);
-    if (input.length !== 1 || input[0].readOnly || input[0].disabled || button.form.querySelector('input[type=password]') ||
-        controls(button.form,/./).length !== 1) return null;
+    const input = all('input:not([type]),input[type=text],input[type=search]')
+      .filter(el => el.form === button.form && inside(el));
+    if (input.length !== 1 || input[0].readOnly || input[0].disabled || button.form.querySelector('input[type=password]')) return null;
     return {button,input:input[0]};
   }
   function results() {
@@ -206,9 +215,10 @@
         try {
           checkpoint();
           const data = await getPlan(), base = moduleBase();
-          if (!data || !base || !termSeen(data.plan) || !bound(location.href,base,data.plan) || !searchBox()) {
+          if (!data || !base || !termSeen(data.plan) || !bound(location.href,base,data.plan)) {
             throw new Error('Open the Preenlistment page for the selected term first.');
           }
+          if (!searchBox()) throw new Error('The selected term is open, but CRS did not show an identifiable class Search form. Use regular subject search and try again.');
           const codes = wish();
           if (!codes) throw new Error('CRS did not show a readable desired class list. Nothing was added.');
           const already = data.plan.queue.map(row=>row.code).filter(code=>codes.includes(code));
