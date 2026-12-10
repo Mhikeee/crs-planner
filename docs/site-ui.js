@@ -53,6 +53,41 @@ function request(url, options) {
 }
 
 function desktopExport(data) {
+  const group = element('section');
+  if (location.origin === 'https://mhikeee.github.io' && location.pathname.startsWith('/crs-planner/')) {
+    const controls = element('div', undefined, 'controls');
+    const open = element('button', 'Open CRS Assistant', 'secondary');
+    const status = element('p', '', 'muted');
+    status.setAttribute('role', 'status');
+    open.type = 'button';
+    open.addEventListener('click', () => {
+      const id = crypto.randomUUID();
+      const onStage = event => {
+        if (event.source !== window || event.origin !== location.origin ||
+            event.data?.channel !== 'crs-planner-extension' || event.data.type !== 'staged' || event.data.id !== id) return;
+        clearTimeout(timer);
+        window.removeEventListener('message', onStage);
+        open.disabled = false;
+        status.textContent = event.data.ok ? 'Wishlist sent. Sign in directly in the CRS tab, open Preenlistment, and approve auto-add there.'
+          : event.data.error || 'Reload this planner tab and try again.';
+      };
+      const timer = setTimeout(() => {
+        window.removeEventListener('message', onStage);
+        open.disabled = false;
+        status.textContent = 'Install the Chrome extension once, then reload this planner tab and try again.';
+      }, 4000);
+      open.disabled = true;
+      status.textContent = 'Sending your ranked wishlist to the Chrome extension…';
+      window.addEventListener('message', onStage);
+      window.postMessage({channel:'crs-planner-extension',type:'stage',id,wishlist:{
+        version:1, term:data.term, term_code:data.term_code,
+        queue:data.queue.map(({code,course,label})=>({code,course,label})),
+      }},location.origin);
+    });
+    controls.append(open, external('Install for Chrome on Windows or Mac',
+      'https://github.com/Mhikeee/crs-planner/releases/tag/chrome-v1.0.0'));
+    group.append(controls,status);
+  }
   const panel = element('details');
   panel.append(element('summary', 'Use the Windows Playwright helper'),
     element('p', 'Export your ranked wishlist, then open Import wishlist in the Windows app. Sign in directly to CRS in the separate Edge window, approve auto-add there, and save rankings in CRS yourself.', 'muted'));
@@ -71,7 +106,8 @@ function desktopExport(data) {
   });
   controls.append(download, external('Get the Windows helper', 'https://github.com/Mhikeee/crs-planner/releases/latest'));
   panel.append(controls);
-  return panel;
+  group.append(panel);
+  return group;
 }
 
 function table(rows, ranked=false) {

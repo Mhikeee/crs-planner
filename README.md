@@ -10,7 +10,13 @@ distinct schedules and a ranked wish list. Live RUPP professor ratings are
 used after schedule fit, eligibility, and seat availability. When an instructor
 has no clear match or RUPP is unavailable, the planner still works using CRS.
 
-Copy the codes to enter them manually, or export the ranked wishlist and
+For Chrome on **Windows and macOS**, install the
+[CRS Planner Assistant extension](https://github.com/Mhikeee/crs-planner/releases/tag/chrome-v1.0.0)
+once. On the planner, click **Open CRS Assistant**, then sign in directly
+in the official CRS tab, open Preenlistment, and confirm **Auto-add ranked wishes**.
+The extension does not save rankings for you.
+
+You can also copy the codes to enter them manually, or export the ranked wishlist and
 import it into the [Windows helper](https://github.com/Mhikeee/crs-planner/releases/latest).
 The helper runs Playwright on your computer. You sign in in its separate Edge
 window, approve adding classes, and save rankings yourself in CRS.

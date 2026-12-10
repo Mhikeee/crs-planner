@@ -1,0 +1,29 @@
+name: CRS extension compatibility
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - extension/**
+      - tests/test_extension.py
+      - docs/site-ui.js
+      - .github/workflows/extension-smoke.yml
+permissions:
+  contents: read
+jobs:
+  mocked-crs:
+    name: Mock CRS on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright==1.48.0
+      - run: python -m playwright install chromium
+      - run: python tests/test_extension.py --headed
