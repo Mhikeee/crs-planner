@@ -16,23 +16,22 @@ async function initialize() {
   return python;
 }
 
-async function loadListings(term, wanted) {
-  const listings = Object.create(null);
+async function loadSubjects(wanted, lookup, json = false) {
+  const data = Object.create(null);
   let index = 0;
   async function batch() {
     while (index < wanted.length) {
       const course = wanted[index++];
       try {
-        const query = new URLSearchParams({term, course});
-        const reply = await fetch(CRS_FEED + '?' + query, {
-          credentials: 'omit', signal: AbortSignal.timeout(10_000),
+        const reply = await fetch(lookup(course), {
+          credentials: 'omit', signal: AbortSignal.timeout(12_000),
         });
-        if (reply.ok) listings[course] = await reply.text();
+        if (reply.ok) data[course] = await (json ? reply.json() : reply.text());
       } catch {} // Missing inputs are reported per course; don't hide other sections.
     }
   }
   await Promise.all(Array.from({length: Math.min(wanted.length, 4)}, batch));
-  return listings;
+  return data;
 }
 
 self.onmessage = async ({data: {input, termsHTML}}) => {
@@ -52,13 +51,19 @@ if not 1 <= len(_wanted) <= 20:
     raise ValueError('Enter between 1 and 20 distinct subjects.')
 json.dumps(_wanted)
 `));
+    const [listings, ratings] = await Promise.all([
+      loadSubjects(courses, course => CRS_FEED + '?' + new URLSearchParams({term: input.term, course})),
+      input.ratings ? loadSubjects(courses, course => RUPP_FEED + '?' + new URLSearchParams({course}), true) : {},
+    ]);
     python.globals.set('_terms_html', termsHTML);
-    python.globals.set('_listing_json', JSON.stringify(await loadListings(input.term, courses)));
+    python.globals.set('_listing_json', JSON.stringify(listings));
+    python.globals.set('_ratings_json', JSON.stringify(ratings));
     let result;
     try {
-      result = JSON.parse(python.runPython('json.dumps(web_core.generate(_payload, _terms_html, json.loads(_listing_json)))'));
+      result = JSON.parse(python.runPython('json.dumps(web_core.generate(_payload, _terms_html, json.loads(_listing_json), json.loads(_ratings_json)))'));
     } finally {
       python.globals.delete('_listing_json');
+      python.globals.delete('_ratings_json');
     }
     self.postMessage({result});
   } catch (e) {

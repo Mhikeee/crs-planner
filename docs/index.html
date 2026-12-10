@@ -18,7 +18,7 @@
 <header class="site-head">
   <div class="wrap head-inner">
     <a class="brand" href="#setup"><span class="brand-mark" aria-hidden="true">C</span><span>CRS Planner</span></a>
-    <nav aria-label="Planner links"><a id="results-link" href="#results" hidden>Results</a><a href="#sharing">Share</a><a href="https://crs.upd.edu.ph/" target="_blank" rel="noopener noreferrer">Open CRS <span aria-hidden="true">↗</span></a></nav>
+    <nav aria-label="Planner links"><a id="results-link" href="#results" hidden>Results</a><a href="https://crs.upd.edu.ph/" target="_blank" rel="noopener noreferrer">Open CRS <span aria-hidden="true">↗</span></a></nav>
   </div>
 </header>
 <main class="wrap" id="main">
@@ -81,20 +81,13 @@
   </details>
   <div class="controls plan-actions">
     <button type="submit" disabled id="run">Build schedules</button>
-    
+    <label><input type="checkbox" name="ratings" checked> Look up RUPP ratings</label>
   </div>
 </form>
 <p id="status" role="status" aria-live="polite"></p>
 </div>
 </section>
 <div id="results" tabindex="-1" hidden></div>
-<section class="sharing" id="sharing" aria-labelledby="sharing-title">
-  <div><p class="eyebrow">Share the planner</p><h2 id="sharing-title">Share a link, not a download</h2></div>
-  <div>
-    <p>Anyone with this link can build a schedule. Copy your ranked codes, then sign in directly at CRS to add the classes and save your rankings.</p>
-    <p class="muted">The website never signs in to CRS or changes your wishlist. Auto-add is available in the separate Windows app. RUPP subject links are provided for reference; ratings are not included in web rankings.</p>
-  </div>
-</section>
 </main>
 <footer class="wrap site-foot"><span>Unofficial planner for UP Diliman students</span><a href="https://crs.upd.edu.ph/downloads/Pre-enlistment%20Mechanics.pdf" target="_blank" rel="noopener noreferrer">CRS pre-enlistment mechanics ↗</a></footer>
 <script src="./calendar.js"></script>

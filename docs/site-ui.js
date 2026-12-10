@@ -33,7 +33,7 @@ function browserPlan(input) {
     const deadline = setTimeout(() => {
       finish(true);
       reject(new Error('Public listings took too long. Try again, or use fewer subjects.'));
-    }, 65_000);
+    }, 80_000);
     worker.onmessage = ({data}) => {
       finish(!!data.reset);
       if (data.error) reject(new Error(data.error)); else resolve(data.result);
@@ -52,9 +52,31 @@ function request(url, options) {
   throw new Error('Unknown planner operation');
 }
 
+function desktopExport(data) {
+  const panel = element('details');
+  panel.append(element('summary', 'Use the Windows Playwright helper'),
+    element('p', 'Export your ranked wishlist, then open Import wishlist in the Windows app. Sign in directly to CRS in the separate Edge window, approve auto-add there, and save rankings in CRS yourself.', 'muted'));
+  const controls = element('div', undefined, 'controls');
+  const download = element('button', 'Export ranked wishlist', 'secondary');
+  download.type = 'button';
+  download.addEventListener('click', () => {
+    const payload = {version: 1, term_code: data.term_code, queue: data.queue.map(
+      ({code, course, label}) => ({code, course, label}))};
+    const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'}));
+    const link = element('a');
+    link.href = url;
+    link.download = 'crs-ranked-wishlist.json';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  controls.append(download, external('Get the Windows helper', 'https://github.com/Mhikeee/crs-planner/releases/latest'));
+  panel.append(controls);
+  return panel;
+}
+
 function table(rows, ranked=false) {
   const wrapper=element('div',undefined,'table'), tab=element('table'), header=element('thead'), col=element('tr');
-  for(const name of [...(ranked ? ['Rank'] : []),'Class','Meetings','Seat estimate','Instructor']) { const th=element('th',name); th.scope='col'; col.append(th); }
+  for(const name of [...(ranked ? ['Rank'] : []),'Class','Meetings','Seat estimate','Instructor / RUPP overall']) { const th=element('th',name); th.scope='col'; col.append(th); }
   header.append(col); tab.append(header);
   const body=element('tbody');
   rows.forEach((s,i)=>{
@@ -63,7 +85,8 @@ function table(rows, ranked=false) {
     label.append(element('strong',s.label),element('br'),element('code',s.code));
     if(s.notes) { const d=element('details'); d.append(element('summary','CRS remarks'),element('small',s.notes)); label.append(d); }
     const instructors=s.instructors.length ? s.instructors.join('; ') : 'Not published';
-    const teacher=element('td',instructors);
+    const ratings=s.ratings.map(([name,score,n])=>`${name}: ${score.toFixed(2)}/5 (${n} reviews)`).join(' · ');
+    const teacher=element('td',instructors); teacher.append(element('br'),element('small',ratings||'No matched rating'));
     const seats=element('td',s.free===null?'General: unknown':`General: ${s.free}`);
     if(s.reserved > 0) seats.append(element('br'),element('span',`Reserved for ${s.reserved_for.join(', ')}: ${s.reserved}`,'seat-chip'));
     else if(s.reserved_for.length) seats.append(element('br'),element('small',`Matches ${s.reserved_for.join(', ')}; no confirmed reserved seats`));
@@ -105,10 +128,11 @@ function draw(data) {
   }
   controls.append(external('Open CRS to review','https://crs.upd.edu.ph/','button'));
   queue.append(controls,fallback);
+  if(data.queue.length)queue.append(desktopExport(data));
   const reports=element('section',undefined,'panel'); reports.id='course-status'; reports.append(element('h2','Course status'));
   for(const r of data.reports) {
     const item=element('article',undefined,'subject'); item.append(element('h3',r.course),element('p',r.status,r.status.startsWith('Included')?'ok':undefined));
-    item.append(element('p',`${r.count} listed · ${r.unknown} without verified times`,'muted'));
+    item.append(element('p',`${r.count} listed · ${r.unknown} without verified times · ${r.matched} matched to RUPP · ${r.ratings}`,'muted'));
     if(r.in_plans.length && r.in_plans.length < 3) {
       const why=r.distinct_usable === 1 ? 'Only one usable section; no independent backup for this course.' : 'Not included in every backup under the time and wishlist limits.';
       item.append(element('p',`Schedule ${r.in_plans.join(', ')} only. ${why}`,'notice'));
@@ -159,10 +183,10 @@ request('/terms').then(({terms,current})=>{
 }).catch(()=>{ statusBox.textContent='The live CRS feed is temporarily unavailable. Refresh to retry or open CRS to check listings directly.'; });
 form.addEventListener('submit',async e=>{
   e.preventDefault(); results.replaceChildren(); results.hidden=true; document.getElementById('results-link').hidden=true; run.disabled=true; results.setAttribute('aria-busy','true');
-  statusBox.textContent='Checking public CRS sections and building combinations. The first run can take a moment.';
+  statusBox.textContent='Checking live CRS sections and RUPP ratings. The first run can take a moment.';
   try {
     const fields=new FormData(form); const input=Object.fromEntries(fields);
-    input.avoid=fields.getAll('avoid'); input.blocks=customBlocks;
+    input.ratings=form.elements.ratings.checked; input.avoid=fields.getAll('avoid'); input.blocks=customBlocks;
     const data=await request('/plan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)});
     draw(data); statusBox.textContent=`Built ${data.schedules.length} ${data.schedules.length===1?'schedule':'schedules'}. Review the wish list before using CRS.`;
     results.focus();
